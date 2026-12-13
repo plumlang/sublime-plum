@@ -101,6 +101,34 @@ plant poem = """
     """
 # <- - invalid
 #^^^^^^ - invalid
+plant width = 8
+# <- - invalid
+#^^^^^^^^^^^^^^ - invalid
+plant sized = "{name:<{width}}|{ratio:>{width}.{count + 2}f}|{LIMIT:{width * 2}}"
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+
+# Raw strings: no escapes, no interpolation; a backslash ends nothing
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant pattern = r"^\d+(\.\d*)?{2,3} # not a comment"
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant folder = r"C:\plum\"
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant doc = r"""{"name": "plum", "path": "C:\plum\"}"""
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant raw_block = r"""
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^ - invalid
+    \n stays, {braces} stay, "quotes" too
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+    """
+# <- - invalid
+#^^^^^^ - invalid
 
 # Operators
 # <- - invalid
@@ -289,6 +317,9 @@ plant label = match count {
 #^^^^^^^^^^^^^^ - invalid
 }
 # <- - invalid
+plant short = match count { 0 => "none", 1, 2 => "few", else => "many" }
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
 
 # Errors
 # <- - invalid
@@ -340,6 +371,9 @@ drop(job.wait(), j.parse("1"))
 drop(scores, numbers, floats, flags, escapes, greeting, formats, nested, hash, block, poem)
 # <- - invalid
 #^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
-drop(math_ops, bits, tests, safe, label, parent_name)
+drop(sized, pattern, folder, doc, raw_block)
 # <- - invalid
-#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+drop(math_ops, bits, tests, safe, label, short, parent_name)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid

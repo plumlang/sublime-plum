@@ -8,8 +8,9 @@ the [LSP](https://packagecontrol.io/packages/LSP) package; see below.
 
 The syntax highlights nested `#[ ... ]#` block comments, `##` doc
 comments, strings with `{interpolation}` and `{value:format}` specs
-(including strings inside interpolations), `"""` strings, and every
-number form. It works with any color scheme.
+(including strings inside interpolations and widths from an expression,
+`{name:<{width}}`), `"""` strings, raw strings `r"..."` and `r"""..."""`,
+and every number form. It works with any color scheme.
 
 ## Install
 
