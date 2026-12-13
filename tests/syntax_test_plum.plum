@@ -1,0 +1,111 @@
+# SYNTAX TEST "Packages/Plumlang/Plumlang.sublime-syntax"
+
+#[ outer #[ nested ]# still comment ]#
+#  ^^^^^ comment.block.plum
+#           ^^^^^^ comment.block.plum comment.block.plum
+#                     ^^^^^ comment.block.plum
+#                                   ^^ punctuation.definition.comment.end.plum
+plant after = 1
+# <- keyword.declaration.variable.plum
+#     ^^^^^ variable.other.readwrite.plum
+#[ spans
+#  ^^^^^ comment.block.plum
+   lines, "plant" means nothing ]#
+#          ^^^^^ comment.block.plum - string
+## A doc comment
+#  ^^^^^ comment.line.documentation.plum
+### three hashes
+#   ^^^^^ comment.line.number-sign.plum
+seed math
+# <- keyword.control.import.plum
+#    ^^^^ entity.name.namespace.plum
+seed ./util
+#    ^^^^^^ string.unquoted.path.plum
+root LIMIT = 1_000
+# <- keyword.declaration.constant.plum
+#    ^^^^^ entity.name.constant.plum
+#            ^^^^^ constant.numeric.integer.decimal.plum
+plant n = [0xFF, 0o755, 0b1010, 2.5e-3, 1e9]
+#          ^^ constant.numeric.integer.hexadecimal.plum constant.numeric.base.plum
+#            ^^ constant.numeric.value.plum
+#                ^^^^^ constant.numeric.integer.octal.plum
+#                       ^^^^^^ constant.numeric.integer.binary.plum
+#                               ^^^^^^ constant.numeric.float.decimal.plum
+#                                       ^^^ constant.numeric.float.decimal.plum
+plant flags = [good, bad, true, false, none]
+#              ^^^^ constant.language.boolean.true.plum
+#                    ^^^ constant.language.boolean.false.plum
+#                                      ^^^^ constant.language.null.plum
+plant s = "tab\t {name:<10} {2 + 2} \q"
+#             ^^ constant.character.escape.plum
+#                ^ meta.interpolation.plum punctuation.section.interpolation.begin.plum
+#                 ^^^^ meta.interpolation.plum source.plum.embedded - string
+#                     ^^^^ meta.interpolation.plum
+#                      ^^^ constant.other.format-spec.plum
+#                              ^ keyword.operator.arithmetic.plum
+#                                   ^^ invalid.illegal.escape.plum
+plant nested = "a {{"k": 1}["k"]} b {"x{name}y"} c"
+#                   ^^^ string.quoted.double.plum
+#                        ^^ constant.numeric.integer.decimal.plum
+#                                     ^ string.quoted.double.plum
+#                                               ^^ string.quoted.double.plum - meta.interpolation
+plant hash = "# not a comment"  # but this is
+#             ^^^^^ string.quoted.double.plum - comment
+#                                 ^^^ comment.line.number-sign.plum
+plant block = "#[ not a comment ]#"  #[ but this is ]#
+#              ^^^^^^ string.quoted.double.plum - comment
+#                                       ^^^ comment.block.plum
+plant poem = """
+#            ^^^ punctuation.definition.string.begin.plum
+    Roses are "red", {ratio:.1}
+#             ^^^^^ string.quoted.triple.plum
+#                     ^^^^^ meta.interpolation.plum - string
+    # still the string
+#   ^ string.quoted.triple.plum - comment
+    """
+#   ^^^ punctuation.definition.string.end.plum
+trait Named {
+# <- keyword.declaration.type.plum
+#     ^^^^^ entity.name.type.plum
+    branch name() -> str => self.value
+#   ^^^^^^ keyword.declaration.function.plum
+#          ^^^^ entity.name.function.plum
+#                 ^^ keyword.operator.arrow.plum
+#                    ^^^ support.type.plum
+#                           ^^^^ variable.language.plum
+#                               ^ punctuation.accessor.dot.plum
+}
+tree Node : Named {
+#    ^^^^ entity.name.type.plum
+#           ^^^^^ storage.type.plum
+    parent: weak Node? = none
+#           ^^^^ storage.modifier.plum
+#                    ^ keyword.operator.optional.plum
+}
+for i in 0..3 {
+# <- keyword.control.loop.plum
+#     ^^ keyword.operator.word.plum
+#         ^^ keyword.operator.range.plum
+    if i == 1 and not done { break } else { continue }
+#   ^^ keyword.control.conditional.plum
+#        ^^ keyword.operator.comparison.plum
+#             ^^^ keyword.operator.logical.plum
+#                            ^^^^^ keyword.control.flow.plum
+#                                    ^^^^ keyword.control.conditional.plum
+}
+try { throw ValueError("x") } catch e: ValueError { drop(e) } finally { }
+# <- keyword.control.exception.plum
+#     ^^^^^ keyword.control.exception.plum
+#           ^^^^^^^^^^ storage.type.plum
+#                             ^^^^^ keyword.control.exception.plum
+#                                                   ^^^^ support.function.builtin.plum
+#                                                             ^^^^^^^ keyword.control.exception.plum
+plant job = spawn work(21)
+#           ^^^^^ keyword.control.plum
+#                 ^^^^ variable.function.plum
+count //= 2
+#     ^^^ keyword.operator.assignment.augmented.plum
+plant v = match s { _ => 0 }
+#         ^^^^^ keyword.control.conditional.plum
+#                   ^ variable.language.anonymous.plum
+#                     ^^ keyword.operator.arrow.plum

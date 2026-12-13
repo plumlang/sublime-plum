@@ -1,0 +1,345 @@
+# SYNTAX TEST "Packages/Plumlang/Plumlang.sublime-syntax"
+# The shared highlighting sample: every keyword, every literal form and
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+# the tricky corners of strings. Grammars for editors test against it
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+# (tests/highlight/README.md). `plum check` accepts it.
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+
+#[ A block comment spans lines,
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+   #[ nests ]#,
+# <- - invalid
+#^^^^^^^^^^^^^^ - invalid
+   and "strings", plant and # mean nothing in it ]#
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+
+seed math
+# <- - invalid
+#^^^^^^^^ - invalid
+seed json as j
+# <- - invalid
+#^^^^^^^^^^^^^ - invalid
+
+# Declarations
+# <- - invalid
+#^^^^^^^^^^^^^ - invalid
+plant count = 0
+# <- - invalid
+#^^^^^^^^^^^^^^ - invalid
+root LIMIT = 1_000
+# <- - invalid
+#^^^^^^^^^^^^^^^^^ - invalid
+plant ratio: float = 2.5e-3
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant maybe: int? = none
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant scores: map[str, list[int]] = {:}
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+
+# Numbers: decimal, hex, octal, binary, separators, floats, exponents
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant numbers = [42, 1_000_000, 0xFF, 0xdead_BEEF, 0o755, 0b1010_0101]
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant floats = [3.14, 0.5, 1e9, 6.022e23, 2.5e-3, 1E+3, 1_000.000_1]
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+
+# Booleans and none, in both spellings
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant flags = [good, bad, true, false]
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+
+# Strings: escapes, interpolation, formats, nested braces, # inside
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant name = "Ada"
+# <- - invalid
+#^^^^^^^^^^^^^^^^^ - invalid
+plant escapes = "tab\t newline\n quote\" backslash\\ braces\{\} nul\0 plum\u{1F351}"
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant greeting = "Hello, {name}! 2 + 2 = {2 + 2}"
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant formats = "{ratio:.2} {count:5} {name:<10}| {LIMIT:x} {LIMIT:b} {ratio:>8.3}"
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant nested = "first: {{"a": 1, "b": 2}["a"]} inner: {"x{name}y"}"
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant hash = "# not a comment"                   # but this is
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant block = "#[ not a comment ]# ## nor this"  #[ but this is ]#
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant poem = """
+# <- - invalid
+#^^^^^^^^^^^^^^^ - invalid
+    Roses are "red",
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^ - invalid
+    {name} is {len(name)} letters, {ratio:.1}
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+    # still the string
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^ - invalid
+    """
+# <- - invalid
+#^^^^^^ - invalid
+
+# Operators
+# <- - invalid
+#^^^^^^^^^^ - invalid
+plant math_ops = 1 + 2 - 3 * 4 / 5 // 6 % 7 ** 2
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant bits = (1 & 2) | (3 ^ 4) | ~5 | (1 << 2) | (8 >> 1)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant tests = 1 == 1 and 1 != 2 or not (1 < 2) and 1 <= 2 and 2 > 1 and 2 >= 1
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant safe = maybe ?? 0
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^ - invalid
+count += 1
+# <- - invalid
+#^^^^^^^^^ - invalid
+count -= 1
+# <- - invalid
+#^^^^^^^^^ - invalid
+count *= 2
+# <- - invalid
+#^^^^^^^^^ - invalid
+count //= 2
+# <- - invalid
+#^^^^^^^^^^ - invalid
+count %= 7
+# <- - invalid
+#^^^^^^^^^ - invalid
+count **= 2
+# <- - invalid
+#^^^^^^^^^^ - invalid
+count &= 255
+# <- - invalid
+#^^^^^^^^^^^ - invalid
+count |= 1
+# <- - invalid
+#^^^^^^^^^ - invalid
+count ^= 2
+# <- - invalid
+#^^^^^^^^^ - invalid
+count <<= 1
+# <- - invalid
+#^^^^^^^^^^ - invalid
+count >>= 1
+# <- - invalid
+#^^^^^^^^^^ - invalid
+plant total = 0.0
+# <- - invalid
+#^^^^^^^^^^^^^^^^ - invalid
+total /= 2.0
+# <- - invalid
+#^^^^^^^^^^^ - invalid
+
+# Kinds, traits and trees
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+kind Shape {
+# <- - invalid
+#^^^^^^^^^^^ - invalid
+    Circle(radius: float)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+    Square(side: float)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^ - invalid
+    Empty
+# <- - invalid
+#^^^^^^^^ - invalid
+}
+# <- - invalid
+
+trait Named {
+# <- - invalid
+#^^^^^^^^^^^^ - invalid
+    branch name() -> str
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+    branch shout() -> str => self.name() + "!"
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+}
+# <- - invalid
+
+## A doc comment: **Markdown**, shown on hover.
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+tree Node : Named {
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^ - invalid
+    ## Documents the field.
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+    value: int
+# <- - invalid
+#^^^^^^^^^^^^^ - invalid
+    parent: weak Node? = none
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+    branch name() -> str => "node {self.value}"
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+}
+# <- - invalid
+
+tree Leaf : Node {
+# <- - invalid
+#^^^^^^^^^^^^^^^^^ - invalid
+    branch name() -> str => "leaf " + super.name()
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+}
+# <- - invalid
+
+### Three hashes: an ordinary comment.
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+branch area(s: Shape) -> float {
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+    return match s {
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^ - invalid
+        Circle(r) => math.PI * r ** 2
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+        Square(side) => side * side
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+        Empty => 0.0
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^ - invalid
+    }
+# <- - invalid
+#^^^^ - invalid
+}
+# <- - invalid
+
+# Control flow
+# <- - invalid
+#^^^^^^^^^^^^^ - invalid
+for i in 0..3 {
+# <- - invalid
+#^^^^^^^^^^^^^^ - invalid
+    if i == 1 {
+# <- - invalid
+#^^^^^^^^^^^^^^ - invalid
+        continue
+# <- - invalid
+#^^^^^^^^^^^^^^^ - invalid
+    } else if i in 2..=5 {
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+        break
+# <- - invalid
+#^^^^^^^^^^^^ - invalid
+    } else {
+# <- - invalid
+#^^^^^^^^^^^ - invalid
+        count += i
+# <- - invalid
+#^^^^^^^^^^^^^^^^^ - invalid
+    }
+# <- - invalid
+#^^^^ - invalid
+}
+# <- - invalid
+while count > 100 {
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^ - invalid
+    count = count - 1
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^ - invalid
+}
+# <- - invalid
+plant label = match count {
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+    0 => "zero"
+# <- - invalid
+#^^^^^^^^^^^^^^ - invalid
+    _ => "many"
+# <- - invalid
+#^^^^^^^^^^^^^^ - invalid
+}
+# <- - invalid
+
+# Errors
+# <- - invalid
+#^^^^^^^ - invalid
+try {
+# <- - invalid
+#^^^^ - invalid
+    throw ValueError("bad value")
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+} catch e: ValueError {
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^ - invalid
+    drop(e.message)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^ - invalid
+} finally {
+# <- - invalid
+#^^^^^^^^^^ - invalid
+    drop("done")
+# <- - invalid
+#^^^^^^^^^^^^^^^ - invalid
+}
+# <- - invalid
+
+# Types and conversions
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant node = Leaf(1)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^ - invalid
+drop(node is Named, int("42"), float(3), str(good), count as float)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant parent_name = node.parent?.name() ?? "orphan"
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+
+# Tasks
+# <- - invalid
+#^^^^^^ - invalid
+plant job = spawn ((n: int) => n * 2)(21)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+drop(job.wait(), j.parse("1"))
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+
+drop(scores, numbers, floats, flags, escapes, greeting, formats, nested, hash, block, poem)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+drop(math_ops, bits, tests, safe, label, parent_name)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid

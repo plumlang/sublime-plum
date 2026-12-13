@@ -1,0 +1,306 @@
+%YAML 1.2
+---
+# Plumlang: https://plum.elixpo.com
+# Ported from the TextMate grammar of the VS Code extension
+# (https://github.com/plumlang/branding/tree/main/vscode).
+name: Plumlang
+scope: source.plum
+version: 2
+file_extensions:
+  - plum
+first_line_match: ^#!.*\bplum\b
+
+variables:
+  ident: '[A-Za-z_][A-Za-z0-9_]*'
+  keyword: |-
+    (?x:and|as|bad|branch|break|catch|continue|else|false|finally|for|good|if
+      |in|is|kind|match|none|not|or|plant|return|root|seed|self|spawn|super
+      |throw|trait|tree|true|try|weak|while)
+  name: '(?!{{keyword}}\b){{ident}}'
+  dec: '[0-9](?:_?[0-9])*'
+  exponent: '[eE][-+]?{{dec}}'
+
+contexts:
+  main:
+    - include: code
+
+  code:
+    - include: comments
+    - include: strings
+    - include: declarations
+    - include: keywords
+    - include: constants
+    - include: builtins
+    - include: types
+    - include: numbers
+    - include: calls
+    - include: operators
+    - include: punctuation
+
+###[ COMMENTS ]################################################################
+
+  comments:
+    - match: '#\['
+      scope: punctuation.definition.comment.begin.plum
+      push: block-comment
+    # ## documents the declaration after it; ### is an ordinary comment.
+    - match: '##(?!#)'
+      scope: punctuation.definition.comment.plum
+      push: doc-comment
+    - match: '#'
+      scope: punctuation.definition.comment.plum
+      push: line-comment
+
+  block-comment:
+    # #[ ... ]# nests: each #[ inside needs its own ]#.
+    - meta_scope: comment.block.plum
+    - match: '\]#'
+      scope: punctuation.definition.comment.end.plum
+      pop: 1
+    - match: '#\['
+      scope: punctuation.definition.comment.begin.plum
+      push: block-comment
+
+  doc-comment:
+    - meta_scope: comment.line.documentation.plum
+    - match: $\n?
+      pop: 1
+
+  line-comment:
+    - meta_scope: comment.line.number-sign.plum
+    - match: $\n?
+      pop: 1
+
+###[ STRINGS ]#################################################################
+
+  strings:
+    - match: '"""'
+      scope: punctuation.definition.string.begin.plum
+      push: triple-string
+    - match: '"'
+      scope: punctuation.definition.string.begin.plum
+      push: double-string
+
+  triple-string:
+    - meta_include_prototype: false
+    - meta_scope: string.quoted.triple.plum
+    - match: '"""'
+      scope: punctuation.definition.string.end.plum
+      pop: 1
+    - include: string-content
+
+  double-string:
+    - meta_include_prototype: false
+    - meta_scope: string.quoted.double.plum
+    - match: '"'
+      scope: punctuation.definition.string.end.plum
+      pop: 1
+    - match: $\n?
+      scope: invalid.illegal.unclosed-string.plum
+      pop: 1
+    - include: string-content
+
+  string-content:
+    - match: '\\(?:[ntr0\\"{}]|u\{\h{1,6}\})'
+      scope: constant.character.escape.plum
+    - match: '\\.'
+      scope: invalid.illegal.escape.plum
+    - match: '\{'
+      scope: punctuation.section.interpolation.begin.plum
+      push: interpolation
+    - match: '\}'
+      scope: invalid.illegal.brace.plum
+
+  interpolation:
+    - clear_scopes: 1
+    - meta_scope: meta.interpolation.plum
+    - meta_content_scope: source.plum.embedded
+    - match: '\}'
+      scope: punctuation.section.interpolation.end.plum
+      pop: 1
+    # A ':' at the top of an interpolation starts a format: {price:.2}.
+    - match: '(:)([^{}"]*)(?=\})'
+      captures:
+        1: punctuation.separator.format.plum
+        2: constant.other.format-spec.plum
+    - include: interpolation-code
+
+  interpolation-code:
+    # Brackets inside an interpolation are matched, so that a '}' or ':'
+    # inside them stays code.
+    - match: '\{'
+      scope: punctuation.section.braces.begin.plum
+      push: interpolation-braces
+    - match: '\('
+      scope: punctuation.section.parens.begin.plum
+      push: interpolation-parens
+    - match: '\['
+      scope: punctuation.section.brackets.begin.plum
+      push: interpolation-brackets
+    - include: code
+
+  interpolation-braces:
+    - match: '\}'
+      scope: punctuation.section.braces.end.plum
+      pop: 1
+    - include: interpolation-code
+
+  interpolation-parens:
+    - match: '\)'
+      scope: punctuation.section.parens.end.plum
+      pop: 1
+    - include: interpolation-code
+
+  interpolation-brackets:
+    - match: '\]'
+      scope: punctuation.section.brackets.end.plum
+      pop: 1
+    - include: interpolation-code
+
+###[ DECLARATIONS AND KEYWORDS ]###############################################
+
+  declarations:
+    - match: '\b(branch)\s+({{name}})'
+      captures:
+        1: keyword.declaration.function.plum
+        2: entity.name.function.plum
+    - match: '\b(tree|trait|kind)\s+({{name}})'
+      captures:
+        1: keyword.declaration.type.plum
+        2: entity.name.type.plum
+    - match: '\b(root)\s+({{name}})'
+      captures:
+        1: keyword.declaration.constant.plum
+        2: entity.name.constant.plum
+    - match: '\b(plant)\s+({{name}})'
+      captures:
+        1: keyword.declaration.variable.plum
+        2: variable.other.readwrite.plum
+    - match: '\b(seed)\s+(\.{1,2}/[^\s#]*)'
+      captures:
+        1: keyword.control.import.plum
+        2: string.unquoted.path.plum
+    - match: '\b(seed)\s+({{ident}}(?:\.{{ident}})*)'
+      captures:
+        1: keyword.control.import.plum
+        2: entity.name.namespace.plum
+
+  keywords:
+    - match: '\b(?:plant|root)\b'
+      scope: keyword.declaration.plum
+    - match: '\bbranch\b'
+      scope: keyword.declaration.function.plum
+    - match: '\b(?:tree|trait|kind)\b'
+      scope: keyword.declaration.type.plum
+    - match: '\bseed\b'
+      scope: keyword.control.import.plum
+    - match: '\b(?:if|else|match)\b'
+      scope: keyword.control.conditional.plum
+    - match: '\b(?:for|while)\b'
+      scope: keyword.control.loop.plum
+    - match: '\b(?:break|continue)\b'
+      scope: keyword.control.flow.plum
+    - match: '\breturn\b'
+      scope: keyword.control.flow.return.plum
+    - match: '\b(?:throw|try|catch|finally)\b'
+      scope: keyword.control.exception.plum
+    - match: '\bspawn\b'
+      scope: keyword.control.plum
+    - match: '\b(?:and|or|not)\b'
+      scope: keyword.operator.logical.plum
+    - match: '\b(?:in|is|as)\b'
+      scope: keyword.operator.word.plum
+    - match: '\bweak\b'
+      scope: storage.modifier.plum
+    - match: '\b(?:self|super)\b'
+      scope: variable.language.plum
+
+  constants:
+    - match: '\b(?:good|true)\b'
+      scope: constant.language.boolean.true.plum
+    - match: '\b(?:bad|false)\b'
+      scope: constant.language.boolean.false.plum
+    - match: '\bnone\b'
+      scope: constant.language.null.plum
+    - match: '\b_\b'
+      scope: variable.language.anonymous.plum
+    - match: '\b_*[A-Z][A-Z0-9_]*\b(?![a-z])'
+      scope: variable.other.constant.plum
+
+  builtins:
+    - match: '\b(?:drop|ask|len|type_of|assert|exit|int|float|str|byte|set)\b(?=\s*\()'
+      scope: support.function.builtin.plum
+
+  types:
+    - match: '\b(?:int|float|bool|str|byte|list|map|set|Channel|Task|Json)\b'
+      scope: support.type.plum
+    - match: '\b_*[A-Z][A-Za-z0-9_]*\b'
+      scope: storage.type.plum
+
+###[ LITERALS AND OPERATORS ]##################################################
+
+  numbers:
+    - match: '\b(0[xX])(\h(?:_?\h)*)\b'
+      captures:
+        1: constant.numeric.base.plum
+        2: constant.numeric.value.plum
+      scope: constant.numeric.integer.hexadecimal.plum
+    - match: '\b(0[oO])([0-7](?:_?[0-7])*)\b'
+      captures:
+        1: constant.numeric.base.plum
+        2: constant.numeric.value.plum
+      scope: constant.numeric.integer.octal.plum
+    - match: '\b(0[bB])([01](?:_?[01])*)\b'
+      captures:
+        1: constant.numeric.base.plum
+        2: constant.numeric.value.plum
+      scope: constant.numeric.integer.binary.plum
+    - match: '\b{{dec}}(?:\.{{dec}}(?:{{exponent}})?|{{exponent}})\b'
+      scope: constant.numeric.float.decimal.plum
+    - match: '\b{{dec}}\b'
+      scope: constant.numeric.integer.decimal.plum
+
+  calls:
+    - match: '\b({{ident}})(?=\s*\()'
+      captures:
+        1: variable.function.plum
+
+  operators:
+    - match: '//=|\*\*=|<<=|>>=|[-+*/%&|^]='
+      scope: keyword.operator.assignment.augmented.plum
+    - match: '==|!=|<=|>='
+      scope: keyword.operator.comparison.plum
+    - match: '->|=>'
+      scope: keyword.operator.arrow.plum
+    - match: '='
+      scope: keyword.operator.assignment.plum
+    - match: '\?\?|\?\.|\?'
+      scope: keyword.operator.optional.plum
+    - match: '\.\.=|\.\.'
+      scope: keyword.operator.range.plum
+    - match: '\*\*|//|[-+*/%]'
+      scope: keyword.operator.arithmetic.plum
+    - match: '<<|>>|[&|^~]'
+      scope: keyword.operator.bitwise.plum
+    - match: '[<>]'
+      scope: keyword.operator.comparison.plum
+
+  punctuation:
+    - match: ','
+      scope: punctuation.separator.sequence.plum
+    - match: '\.'
+      scope: punctuation.accessor.dot.plum
+    - match: ':'
+      scope: punctuation.separator.plum
+    - match: '\('
+      scope: punctuation.section.parens.begin.plum
+    - match: '\)'
+      scope: punctuation.section.parens.end.plum
+    - match: '\['
+      scope: punctuation.section.brackets.begin.plum
+    - match: '\]'
+      scope: punctuation.section.brackets.end.plum
+    - match: '\{'
+      scope: punctuation.section.block.begin.plum
+    - match: '\}'
+      scope: punctuation.section.block.end.plum

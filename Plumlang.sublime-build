@@ -1,0 +1,21 @@
+{
+	"selector": "source.plum",
+	"cmd": ["plum", "run", "$file"],
+	"file_regex": "^(.+?):([0-9]+):([0-9]+): (.*)$",
+	"working_dir": "$file_path",
+	"variants": [
+		{
+			"name": "Check",
+			"cmd": ["plum", "check", "$file"]
+		},
+		{
+			"name": "Test",
+			"cmd": ["plum", "test"],
+			"working_dir": "$folder"
+		},
+		{
+			"name": "Format",
+			"cmd": ["plum", "fmt", "$file"]
+		}
+	]
+}

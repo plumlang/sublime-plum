@@ -1,0 +1,45 @@
+name: syntax tests
+
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax_tests:
+    name: Syntax tests (${{ matrix.build }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [latest, stable]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: SublimeText/syntax-test-action@v2
+        with:
+          build: ${{ matrix.build }}
+          package_name: Plumlang
+
+  sample:
+    # The shared highlighting sample must not contain invalid scopes and
+    # the build file and metadata must parse.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the JSON and plist files
+        run: |
+          python3 -c "import json; json.load(open('Plumlang.sublime-build'))"
+          for f in *.tmPreferences; do python3 -c "import plistlib,sys; plistlib.load(open(sys.argv[1],'rb'))" "$f"; done
+      - name: Check every keyword is in the syntax
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/plumlang/plumlang/main/tests/highlight/keywords.txt -o /tmp/keywords.txt
+          missing=0
+          while read -r kw; do
+            grep -q "\b$kw\b" Plumlang.sublime-syntax || { echo "missing keyword: $kw"; missing=1; }
+          done < /tmp/keywords.txt
+          exit $missing

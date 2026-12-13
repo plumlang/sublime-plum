@@ -1,0 +1,6 @@
+// Settings for Plumlang files. Override them in
+// Preferences > Settings - Syntax Specific, with a .plum file open.
+{
+	"tab_size": 4,
+	"translate_tabs_to_spaces": true,
+}
