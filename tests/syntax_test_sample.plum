@@ -369,6 +369,33 @@ plant parent_name = node.parent?.name() ?? "orphan"
 # <- - invalid
 #^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
 
+# Tuples: a type, a value, items by number, taking one apart
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+branch divmod(a: int, b: int) -> (int, int) => (a // b, a % b)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant (whole, rest) = divmod(17, 5)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant pair: (str, float?) = ("pi", 3.14)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+(whole, rest) = (rest, whole)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+plant where = match (whole, rest) { (0, _) => pair.0, (_, n) => "{n}" }
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+for i, (name, size) in [("a", 1)].enumerate() {
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+    drop(i, name, size, pair.1)
+# <- - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+}
+# <- - invalid
+
 # Tasks
 # <- - invalid
 #^^^^^^ - invalid
@@ -385,6 +412,6 @@ drop(scores, numbers, floats, flags, escapes, greeting, formats, nested, hash, b
 drop(sized, pattern, folder, doc, raw_block)
 # <- - invalid
 #^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
-drop(math_ops, bits, tests, safe, label, short, parent_name, must(1))
+drop(math_ops, bits, tests, safe, label, short, parent_name, must(1), where)
 # <- - invalid
-#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - invalid
