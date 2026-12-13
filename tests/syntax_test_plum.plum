@@ -46,7 +46,7 @@ plant s = "tab\t {name:<10} {2 + 2} \q"
 #                                   ^^ invalid.illegal.escape.plum
 plant nested = "a {{"k": 1}["k"]} b {"x{name}y"} c"
 #                   ^^^ string.quoted.double.plum
-#                        ^^ constant.numeric.integer.decimal.plum
+#                        ^ constant.numeric.integer.decimal.plum
 #                                     ^ string.quoted.double.plum
 #                                               ^^ string.quoted.double.plum - meta.interpolation
 plant hash = "# not a comment"  # but this is
