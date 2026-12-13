@@ -10,8 +10,10 @@ The syntax highlights nested `#[ ... ]#` block comments, `##` doc
 comments, strings with `{interpolation}` and `{value:format}` specs
 (including strings inside interpolations and widths from an expression,
 `{name:<{width}}`), `"""` strings, raw strings `r"..."` and `r"""..."""`,
-`step` after a range (`99..=0 step -1`; elsewhere it is a name), and every
-number form. It works with any color scheme.
+`step` after a range (`99..=0 step -1`; elsewhere it is a name), the
+names a tuple is taken apart into (`plant (q, r) = ...`), and every number
+form, a tuple's item by number included (`pair.0`; `nested.0.1` is two
+items, not a float). It works with any color scheme.
 
 ## Install
 

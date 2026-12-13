@@ -175,3 +175,34 @@ for step in steps {
 }
 plant v = maybe ?? throw ValueError("none")
 #                  ^^^^^ keyword.control.exception.plum
+
+# Tuples (plumlang 2.4)
+drop(pair.0, pair?.1, nested.0.1, 0..10, 2.5)
+#         ^ constant.numeric.integer.decimal.plum
+#                  ^ constant.numeric.integer.decimal.plum
+#                            ^ constant.numeric.integer.decimal.plum - constant.numeric.float
+#                             ^ punctuation.accessor.dot.plum
+#                              ^ constant.numeric.integer.decimal.plum - constant.numeric.float
+#                                  ^^ keyword.operator.range.plum
+#                                    ^^ constant.numeric.integer.decimal.plum
+#                                        ^^^ constant.numeric.float.decimal.plum
+plant (q, r) = divmod(17, 5)
+#     ^ punctuation.section.parens.begin.plum
+#      ^ variable.other.readwrite.plum
+#         ^ variable.other.readwrite.plum
+#          ^ punctuation.section.parens.end.plum
+#            ^ keyword.operator.assignment.plum
+plant ((x, y), _) = ((1, 2), "x")
+#       ^ variable.other.readwrite.plum
+#          ^ variable.other.readwrite.plum
+#              ^ variable.other.readwrite.plum
+#                 ^ keyword.operator.assignment.plum
+root (LOW, HIGH) = (1, 10)
+#     ^^^ entity.name.constant.plum
+#          ^^^^ entity.name.constant.plum
+plant (w, h): (float, float) = (2, 3)
+#              ^^^^^ support.type.plum
+#                               ^ constant.numeric.integer.decimal.plum
+for i, (name, size) in xs {
+#       ^^^^ - variable.other.readwrite
+}

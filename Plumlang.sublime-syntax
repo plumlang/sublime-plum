@@ -226,6 +226,18 @@ contexts:
       captures:
         1: keyword.declaration.variable.plum
         2: variable.other.readwrite.plum
+    # `root (LOW, HIGH) = ...`, `plant ((x, y), _) = ...`: each name in the
+    # brackets is declared.
+    - match: '\b(root)\s*(\()'
+      captures:
+        1: keyword.declaration.constant.plum
+        2: punctuation.section.parens.begin.plum
+      push: root-pattern
+    - match: '\b(plant)\s*(\()'
+      captures:
+        1: keyword.declaration.variable.plum
+        2: punctuation.section.parens.begin.plum
+      push: plant-pattern
     - match: '\b(seed)\s+(\.{1,2}/[^\s#]*)'
       captures:
         1: keyword.control.import.plum
@@ -234,6 +246,28 @@ contexts:
       captures:
         1: keyword.control.import.plum
         2: entity.name.namespace.plum
+
+  root-pattern:
+    - match: '\)'
+      scope: punctuation.section.parens.end.plum
+      pop: 1
+    - match: '\('
+      scope: punctuation.section.parens.begin.plum
+      push: root-pattern
+    - match: '{{ident}}'
+      scope: entity.name.constant.plum
+    - include: code
+
+  plant-pattern:
+    - match: '\)'
+      scope: punctuation.section.parens.end.plum
+      pop: 1
+    - match: '\('
+      scope: punctuation.section.parens.begin.plum
+      push: plant-pattern
+    - match: '{{ident}}'
+      scope: variable.other.readwrite.plum
+    - include: code
 
   keywords:
     - match: '\b(?:plant|root)\b'
@@ -295,6 +329,10 @@ contexts:
 ###[ LITERALS AND OPERATORS ]##################################################
 
   numbers:
+    # A tuple's item by number, `pair.0`, `pair?.1`: plain digits after a
+    # dot (not a range's `..`), so `nested.0.1` is two items, not a float.
+    - match: '(?<=\.)(?<!\.\.)[0-9]+'
+      scope: constant.numeric.integer.decimal.plum
     - match: '\b(0[xX])(\h(?:_?\h)*)\b'
       captures:
         1: constant.numeric.base.plum
