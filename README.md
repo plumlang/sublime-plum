@@ -10,7 +10,8 @@ The syntax highlights nested `#[ ... ]#` block comments, `##` doc
 comments, strings with `{interpolation}` and `{value:format}` specs
 (including strings inside interpolations and widths from an expression,
 `{name:<{width}}`), `"""` strings, raw strings `r"..."` and `r"""..."""`,
-and every number form. It works with any color scheme.
+`step` after a range (`99..=0 step -1`; elsewhere it is a name), and every
+number form. It works with any color scheme.
 
 ## Install
 

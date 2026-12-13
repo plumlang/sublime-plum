@@ -158,3 +158,20 @@ plant sized = "{name:<{width}}|{r:>{w}.{n + 2}f}|{L:{w * 2}}"
 #                                             ^ constant.other.format-spec.plum
 #                                                 ^ variable.other.constant.plum
 #                                                      ^ keyword.operator.arithmetic.plum
+
+# step after a range, and throw used as a value (plumlang 2.4)
+for n in 99..=0 step -1 {
+#               ^^^^ keyword.control.loop.plum
+}
+plant evens = list(0..10 step step)
+#                        ^^^^ keyword.control.loop.plum
+#                             ^^^^ - keyword
+plant step = 2
+#     ^^^^ - keyword
+for step in steps {
+#   ^^^^ - keyword
+    drop(step - 1)
+#        ^^^^ - keyword
+}
+plant v = maybe ?? throw ValueError("none")
+#                  ^^^^^ keyword.control.exception.plum
