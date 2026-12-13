@@ -109,3 +109,52 @@ plant v = match s { _ => 0 }
 #         ^^^^^ keyword.control.conditional.plum
 #                   ^ variable.language.anonymous.plum
 #                     ^^ keyword.operator.arrow.plum
+plant v2 = match c { 0 => "none", 1, 2 => "few", else => "many", }
+#          ^^^^^ keyword.control.conditional.plum
+#                               ^ punctuation.separator.sequence.plum
+#                                 ^ constant.numeric.integer.decimal.plum
+#                                  ^ punctuation.separator.sequence.plum
+#                                      ^^ keyword.operator.arrow.plum
+#                                                ^^^^ keyword.control.conditional.plum
+#                                                              ^ punctuation.separator.sequence.plum
+plant re = r"^\d+{2,3} # no comment" + bar"x"
+#          ^^ string.quoted.raw.double.plum
+#          ^ storage.type.string.plum
+#           ^ punctuation.definition.string.begin.plum
+#             ^^ string.quoted.raw.double.plum - constant.character.escape
+#                ^^^^^ string.quoted.raw.double.plum - meta.interpolation
+#                      ^^^^^^^^^^^^ string.quoted.raw.double.plum - comment
+#                                  ^ punctuation.definition.string.end.plum
+#                                      ^^^ - string
+#                                         ^^^ string.quoted.double.plum
+plant dir = r"C:\plum\" + 1
+#                    ^^ string.quoted.raw.double.plum
+#                     ^ punctuation.definition.string.end.plum
+#                         ^ constant.numeric.integer.decimal.plum - string
+plant doc = r"""{"k": "C:\x\"}"""
+#           ^^^^ string.quoted.raw.triple.plum
+#               ^^^^ string.quoted.raw.triple.plum - meta.interpolation - punctuation
+#                          ^^^ string.quoted.raw.triple.plum - punctuation
+#                             ^^^ punctuation.definition.string.end.plum
+plant raw_lines = r"""
+    \n {x} "q" ""
+#   ^^ string.quoted.raw.triple.plum - constant.character.escape
+#      ^^^ string.quoted.raw.triple.plum - meta.interpolation
+#          ^^^^^^ string.quoted.raw.triple.plum - punctuation
+    """
+#   ^^^ punctuation.definition.string.end.plum
+plant sized = "{name:<{width}}|{r:>{w}.{n + 2}f}|{L:{w * 2}}"
+#                   ^ meta.format-spec.plum punctuation.separator.format.plum
+#                    ^ constant.other.format-spec.plum
+#                     ^ meta.format-spec.plum meta.interpolation.format.plum punctuation.section.interpolation.begin.plum
+#                      ^^^^^ meta.interpolation.format.plum - string - constant.other.format-spec
+#                           ^ meta.interpolation.format.plum punctuation.section.interpolation.end.plum
+#                            ^ meta.interpolation.plum punctuation.section.interpolation.end.plum - meta.format-spec
+#                             ^ string.quoted.double.plum - meta.interpolation
+#                                 ^ constant.other.format-spec.plum
+#                                     ^ constant.other.format-spec.plum
+#                                         ^ keyword.operator.arithmetic.plum
+#                                           ^ constant.numeric.integer.decimal.plum
+#                                             ^ constant.other.format-spec.plum
+#                                                 ^ variable.other.constant.plum
+#                                                      ^ keyword.operator.arithmetic.plum
