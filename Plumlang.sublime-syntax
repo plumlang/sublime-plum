@@ -248,6 +248,11 @@ contexts:
       scope: keyword.control.conditional.plum
     - match: '\b(?:for|while)\b'
       scope: keyword.control.loop.plum
+    # `step` is a keyword only after a range, `99..=0 step -1`: here, when a
+    # value follows it. `plant step = 2`, `for step in xs`, `step - 1` and
+    # `step and x` keep it a name.
+    - match: '\bstep\b(?=[ \t]+(?!(?:and|or|in|is|as)\b)-?[A-Za-z0-9_(])'
+      scope: keyword.control.loop.plum
     - match: '\b(?:break|continue)\b'
       scope: keyword.control.flow.plum
     - match: '\breturn\b'
