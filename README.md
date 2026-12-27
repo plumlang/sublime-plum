@@ -73,9 +73,9 @@ completion, formatting and semantic tokens; see
 
 ## Settings
 
-`Plumlang.sublime-settings` sets 4-space indentation with spaces (what
-`plum fmt` uses). Change it in **Preferences > Settings - Syntax
-Specific** with a `.plum` file open.
+The package leaves indentation preferences to your Sublime Text settings.
+To configure them specifically for Plumlang, open a `.plum` file and use
+**Preferences > Settings - Syntax Specific**. `plum fmt` uses four spaces.
 
 ## Develop
 
